@@ -147,7 +147,7 @@ function calc(){
   const subSubKey=x=>subKey(x)+"-"+kp(x)[5];
   rows.push(["Sub-sub",a[5],m[5]]);
   rows.push(["Sub-sub Chn",chg("asc",subSubKey,2000).split("<br>")[0],chg("moon",subSubKey,60000).split("<br>")[0]]);
-  $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)})</b><br>
+  $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)}) &nbsp;${["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][chk.getUTCDay()]}</b><br>
   <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]} | <b>${MASAM[si]}</b> | ${ti<15?"Shukla":"Krishna"} Paksha<br>
   <b>Thithi:</b> ${TITHI[ti]} (ends ${p(end.getUTCHours())}:${p(end.getUTCMinutes())}:${p(end.getUTCSeconds())}) Next: ${TITHI[(ti+1)%30]}</div>
   <table><tr><th>Criteria</th><th>ASC</th><th>Moon</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
