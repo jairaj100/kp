@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KP Astrology - ASC &amp; Moon</title>
+<title>KP-Astro</title>
 <meta name="claude:search" content="KP astrology calculator for the Ascendant and Moon. Enter date, time, latitude and longitude to see star, pada, sign lord, star lord, sub lord, sub-sub lord and tithi.">
 <style>
 :root{color-scheme:light;--bg:#eff6ff;--card:#fff;--text:#0f172a;--line:#cbd5e1;--head:#dbeafe}
@@ -23,10 +23,26 @@ th,td{border:1px solid var(--line);padding:7px 6px;text-align:left}
 th{background:var(--head)}
 #err{color:#dc2626}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:Poppins,Roboto,Arial,sans-serif}
+h3{font-family:Cinzel,Georgia,serif;font-size:19px;text-align:center;letter-spacing:1px;margin:0 0 14px;padding:14px 8px;border-radius:12px;color:#fde68a;background:linear-gradient(135deg,#1e1b4b,#4338ca);border-bottom:3px solid #d4a017;box-shadow:0 4px 12px rgba(30,27,75,.3)}
+label{font-size:12px;letter-spacing:.5px}
+input,button{font-family:inherit;border-radius:10px}
+button{background:linear-gradient(135deg,#312e81,#4f46e5);letter-spacing:1px;box-shadow:0 3px 8px rgba(49,46,129,.35)}
+.box{border-left:4px solid #d4a017;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+th,td{border:0;border-bottom:1px solid var(--line);padding:9px 7px}
+th{background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fde68a;font-family:Cinzel,Georgia,serif;letter-spacing:.5px}
+td:first-child{font-weight:600;background:var(--head);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td{font-weight:700}
+td small{font-weight:600}
+</style>
 </head>
 <body>
 <main>
-<h3>KP Astrology: ASC &amp; Moon</h3>
+<h3>KP-Astro</h3>
 <form id="f">
 <div class="grid">
 <label>DOB<input id="dob" placeholder="dd-mm-yyyy"></label>
@@ -69,6 +85,35 @@ function kp(x){
     `${SIGNS[si]} (${Math.floor(lon%30)}° ${p(m)}' ${p((m-Math.floor(m))*60)}")`,
     SL[si],DO[st],DO[s]];
 }
+const TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036]];
+// sidereal Sun, Moon and Ascendant at a UTC time in milliseconds
+function sky(utc,lat,lon){
+  const d=utc/86400000+2440587.5-2451545, t=d/36525, T=t+69/3155760000;
+  const ay=23.85+1.3969713*t+0.0003086*t*t-0.1;
+  const g=rad(n(357.529+0.98560028*d));
+  const sun=n(280.459+0.98564736*d+1.915*Math.sin(g)+0.02*Math.sin(2*g)-ay);
+  const arg=[297.8501921+445267.1114034*T,357.5291092+35999.0502909*T,134.9633964+477198.8675055*T,93.272095+483202.0175233*T];
+  let sum=0;
+  for(const q of TERMS) sum+=q[4]*Math.sin(rad(n(q[0]*arg[0]+q[1]*arg[1]+q[2]*arg[2]+q[3]*arg[3])));
+  const moon=n(218.3164477+481267.88123421*T+sum/1e6-ay);
+  const lst=rad(n(280.46061837+360.98564736629*d+lon)), ob=rad(23.439291-0.013004*t);
+  const asc=n(deg(Math.atan2(Math.cos(lst),-Math.sin(lst)*Math.cos(ob)-Math.tan(rad(lat))*Math.sin(ob)))-ay);
+  return {sun,moon,asc};
+}
+// first moment after "from" at which key(time) changes
+function nextChange(from,key,step){
+  const k=key(from);
+  let lo=from, hi=from+step;
+  for(let i=0;i<20000&&key(hi)===k;i++){lo=hi;hi+=step}
+  while(hi-lo>500){const mid=(lo+hi)/2; if(key(mid)===k) lo=mid; else hi=mid}
+  return hi;
+}
+const ist=ms=>new Date(ms+19800000);
+function when(at,from){
+  const e=ist(at), s=Math.round((at-from)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60);
+  const day=e.getUTCDate()!==ist(from).getUTCDate()?`, ${p(e.getUTCDate())}-${p(e.getUTCMonth()+1)}`:"";
+  return `${h?h+"h ":""}${m}m ${s%60}s<br><small>at ${p(e.getUTCHours())}:${p(e.getUTCMinutes())}:${p(e.getUTCSeconds())}${day}</small>`;
+}
 function calc(){
   const now=new Date(Date.now()+19800000);
   const dob=$("dob").value.trim()||`${p(now.getUTCDate())}-${p(now.getUTCMonth()+1)}-${now.getUTCFullYear()}`;
@@ -80,20 +125,16 @@ function calc(){
   const lat=parseFloat($("lat").value||18.667), lon=parseFloat($("lon").value||83.951);
   if(isNaN(lat)||isNaN(lon)) throw Error("Invalid Lat/Long");
   const utc=Date.UTC(D[2],D[1]-1,D[0],H[0],H[1],H[2]||0)-19800000;
-  const jd=utc/86400000+2440587.5, d=jd-2451545, t=d/36525;
-  const ay=23.85+1.3969713*t+0.0003086*t*t-0.1;
-  const g=rad(n(357.529+0.98560028*d));
-  const sun=n(n(280.459+0.98564736*d)+1.915*Math.sin(g)+0.02*Math.sin(2*g));
-  const L=n(218.316+13.176396*d), M=rad(n(134.963+13.064993*d)), F=rad(n(93.272+13.22935*d));
-  const moon=n(L+6.289*Math.sin(M)+1.274*Math.sin(2*rad(L-deg(M))-M)+0.658*Math.sin(2*F));
-  const lst=rad(n(n(280.46061837+360.98564736629*d)+lon)), ob=rad(23.439291-0.00001301*d);
-  const asc=n(deg(Math.atan2(Math.cos(lst),-Math.sin(lst)*Math.cos(ob)-Math.tan(rad(lat))*Math.sin(ob)))-ay);
-  const ss=n(sun-ay), ms=n(moon-ay), si=Math.floor(ss/30);
+  const now0=sky(utc,lat,lon), ss=now0.sun, ms=now0.moon, si=Math.floor(ss/30);
   const diff=n(ms-ss), ti=Math.floor(diff/12);
-  const end=new Date(utc+((ti+1)*12-diff)/12.2*3600000+19800000);
-  const a=kp(asc), m=kp(ms);
+  const end=ist(nextChange(utc,x=>{const k=sky(x,lat,lon);return Math.floor(n(k.moon-k.sun)/12)},600000));
+  const a=kp(now0.asc), m=kp(ms);
+  const star=x=>Math.floor(x/(360/27)), subKey=x=>star(x)+kp(x)[4];
+  const chg=(body,key,step)=>when(nextChange(utc,x=>key(sky(x,lat,lon)[body]),step),utc);
   const names=["Star(P)","Sign","Sign-Lord","Star-Lord","Sub-Lord"];
-  const rows=names.map((x,i)=>[x,a[i],m[i]]).concat([["Sub-Chn","2 min","40 Min"]]);
+  const rows=names.map((x,i)=>[x,a[i],m[i]]);
+  rows.splice(4,0,["Star-Chn",chg("asc",star,20000),chg("moon",star,600000)]);
+  rows.push(["Sub-Chn",chg("asc",subKey,20000),chg("moon",subKey,600000)]);
   $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)})</b><br>
   <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]}; <b>Masam:</b> ${MASAM[si]}; <b>Paksh:</b> ${ti<15?"Shukla":"Krishna"}<br>
   <b>Thithi:</b> ${TITHI[ti]} (ends ${p(end.getUTCHours())}:${p(end.getUTCMinutes())}:${p(end.getUTCSeconds())}) Next: ${TITHI[(ti+1)%30]}</div>
