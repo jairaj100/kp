@@ -88,11 +88,11 @@ function sub(start,span,off){
 }
 function kp(x){
   const lon=n(x), span=360/27, ni=Math.floor(lon/span), st=ni%9, rem=lon-ni*span;
-  const [s]=sub(st,span,rem);
+  const [s,a,sp]=sub(st,span,rem), [ss]=sub(s,sp,rem-a);
   const si=Math.floor(lon/30), m=(lon%30-Math.floor(lon%30))*60;
   return [`${NAK[ni]} (${Math.floor((lon%span)/(span/4))+1})`,
     `${SIGNS[si]} (${Math.floor(lon%30)}° ${p(m)}' ${p((m-Math.floor(m))*60)}")`,
-    SL[si],DO[st],DO[s]];
+    SL[si],DO[st],DO[s],DO[ss]];
 }
 const TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036]];
 // sidereal Sun, Moon and Ascendant at a UTC time in milliseconds
@@ -144,6 +144,9 @@ function calc(){
   const rows=names.map((x,i)=>[x,a[i],m[i]]);
   rows.splice(4,0,["Star-Chn",chg("asc",star,20000),chg("moon",star,600000)]);
   rows.push(["Sub-Chn",chg("asc",subKey,20000).split("<br>")[0],chg("moon",subKey,600000).split("<br>")[0]]);
+  const subSubKey=x=>subKey(x)+"-"+kp(x)[5];
+  rows.push(["Sub-sub",a[5],m[5]]);
+  rows.push(["Sub-sub Chn",chg("asc",subSubKey,2000).split("<br>")[0],chg("moon",subSubKey,60000).split("<br>")[0]]);
   $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)})</b><br>
   <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]} | <b>${MASAM[si]}</b> | ${ti<15?"Shukla":"Krishna"} Paksha<br>
   <b>Thithi:</b> ${TITHI[ti]} (ends ${p(end.getUTCHours())}:${p(end.getUTCMinutes())}:${p(end.getUTCSeconds())}) Next: ${TITHI[(ti+1)%30]}</div>
