@@ -38,6 +38,8 @@ td:first-child{font-weight:600;background:var(--head);white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td{font-weight:700}
 td small{font-weight:600}
+tr:nth-child(5) td,tr:nth-child(5) td:first-child{background:linear-gradient(180deg,#fff7d6,#fcd34d);color:#9f1239;font-family:Cinzel,Georgia,serif;font-size:16px;font-weight:700;border-top:2px solid #b45309;border-bottom:2px solid #b45309;text-shadow:0 1px 0 #fff}
+tr:nth-child(5) td:first-child::before{content:"\2605 ";color:#b45309}
 </style>
 </head>
 <body>
@@ -136,7 +138,7 @@ function calc(){
   rows.splice(4,0,["Star-Chn",chg("asc",star,20000),chg("moon",star,600000)]);
   rows.push(["Sub-Chn",chg("asc",subKey,20000),chg("moon",subKey,600000)]);
   $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)})</b><br>
-  <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]}; <b>Masam:</b> ${MASAM[si]}; <b>Paksh:</b> ${ti<15?"Shukla":"Krishna"}<br>
+  <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]} | <b>${MASAM[si]}</b> | ${ti<15?"Shukla":"Krishna"} Paksha<br>
   <b>Thithi:</b> ${TITHI[ti]} (ends ${p(end.getUTCHours())}:${p(end.getUTCMinutes())}:${p(end.getUTCSeconds())}) Next: ${TITHI[(ti+1)%30]}</div>
   <table><tr><th>Criteria</th><th>ASC</th><th>Moon</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
 }
