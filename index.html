@@ -38,6 +38,11 @@ td:first-child{font-weight:600;background:var(--head);white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td{font-weight:700}
 td small{font-weight:600}
+h3{padding:8px;margin:0 0 8px}
+.grid{gap:6px}
+label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+label input{flex:1;width:0;min-width:0;padding:6px 4px}
+button{margin:8px 0;padding:7px}
 tr:nth-child(5) td,tr:nth-child(5) td:first-child{background:linear-gradient(180deg,#fff7d6,#fcd34d);color:#9f1239;font-family:Cinzel,Georgia,serif;font-size:16px;font-weight:700;border-top:2px solid #b45309;border-bottom:2px solid #b45309;text-shadow:0 1px 0 #fff}
 tr:nth-child(5) td:first-child::before{content:"\2605 ";color:#b45309}
 </style>
@@ -47,10 +52,10 @@ tr:nth-child(5) td:first-child::before{content:"\2605 ";color:#b45309}
 <h3>KP-Astro</h3>
 <form id="f">
 <div class="grid">
-<label>DOB<input id="dob" placeholder="dd-mm-yyyy"></label>
-<label>Time (IST)<input id="time" placeholder="HH:MM:SS"></label>
-<label>Lat (N)<input id="lat" placeholder="18.667" inputmode="decimal"></label>
-<label>Long (E)<input id="lon" placeholder="83.951" inputmode="decimal"></label>
+<label>DOB:<input id="dob" placeholder="dd-mm-yyyy"></label>
+<label>Time:<input id="time" placeholder="HH:MM:SS"></label>
+<label>Lat(N):<input id="lat" placeholder="18.667" inputmode="decimal"></label>
+<label>Long(E):<input id="lon" placeholder="83.951" inputmode="decimal"></label>
 </div>
 <button>Submit</button>
 </form>
