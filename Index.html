@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KP Astrology - ASC &amp; Moon</title>
+<meta name="claude:search" content="KP astrology calculator for the Ascendant and Moon. Enter date, time, latitude and longitude to see star, pada, sign lord, star lord, sub lord, sub-sub lord and tithi.">
+<style>
+:root{color-scheme:light;--bg:#eff6ff;--card:#fff;--text:#0f172a;--line:#cbd5e1;--head:#dbeafe}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--line:#475569;--head:#1e3a5f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--line:#475569;--head:#1e3a5f}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:Roboto,Arial,sans-serif;font-size:14px}
+main{max-width:600px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-weight:600}
+input,button{width:100%;font-size:16px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+button{background:#1d4ed8;color:#fff;border:0;margin:10px 0;font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;line-height:1.6}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 6px;text-align:left}
+th{background:var(--head)}
+#err{color:#dc2626}
+</style>
+</head>
+<body>
+<main>
+<h3>KP Astrology: ASC &amp; Moon</h3>
+<form id="f">
+<div class="grid">
+<label>DOB<input id="dob" placeholder="dd-mm-yyyy"></label>
+<label>Time (IST)<input id="time" placeholder="HH:MM:SS"></label>
+<label>Lat (N)<input id="lat" placeholder="18.667" inputmode="decimal"></label>
+<label>Long (E)<input id="lon" placeholder="83.951" inputmode="decimal"></label>
+</div>
+<button>Submit</button>
+</form>
+<div id="err"></div>
+<div id="out"></div>
+</main>
+<script>
+const SIGNS="Aries,Taurus,Gemini,Cancer,Leo,Virgo,Libra,Scorpio,Sagittarius,Capricorn,Aquarius,Pisces".split(",");
+const SL="Mars,Venus,Mercury,Moon,Sun,Mercury,Venus,Mars,Jupiter,Saturn,Saturn,Jupiter".split(",");
+const NAK="Ashwini,Bharani,Krittika,Rohini,Mrigashira,Ardra,Punarvasu,Pushya,Ashlesha,Magha,Purva Phalguni,Uttara Phalguni,Hasta,Chitra,Swati,Vishakha,Anuradha,Jyeshtha,Mula,Purva Ashadha,Uttara Ashadha,Shravana,Dhanishta,Shatabhisha,Purva Bhadrapada,Uttara Bhadrapada,Revati".split(",");
+const DO="Ketu,Venus,Sun,Moon,Mars,Rahu,Jupiter,Saturn,Mercury".split(",");
+const YRS=[7,20,6,10,7,18,16,19,17];
+const T="Pratipada,Dwitiya,Tritiya,Chaturthi,Panchami,Shashthi,Saptami,Ashtami,Navami,Dashami,Ekadashi,Dwadashi,Trayodashi,Chaturdashi".split(",");
+const TITHI=[...T,"Purnima",...T,"Amavasya"];
+const RITHU="Grishma,Varsha,Sharad,Hemanta,Shishira,Vasanta".split(",");
+const MASAM="Chaitra,Vaishakha,Jyeshtha,Ashadha,Shravana,Bhadrapada,Ashwina,Kartika,Margashira,Pushya,Magha,Phalguna".split(",");
+const n=d=>((d%360)+360)%360, rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const p=x=>String(Math.floor(x)).padStart(2,"0");
+const $=id=>document.getElementById(id);
+
+function sub(start,span,off){
+  let acc=0;
+  for(let i=0;i<9;i++){
+    const k=(start+i)%9, s=span*YRS[k]/120;
+    if(off<=acc+s||i===8) return [k,acc,s];
+    acc+=s;
+  }
+}
+function kp(x){
+  const lon=n(x), span=360/27, ni=Math.floor(lon/span), st=ni%9, rem=lon-ni*span;
+  const [s]=sub(st,span,rem);
+  const si=Math.floor(lon/30), m=(lon%30-Math.floor(lon%30))*60;
+  return [`${NAK[ni]} (${Math.floor((lon%span)/(span/4))+1})`,
+    `${SIGNS[si]} (${Math.floor(lon%30)}° ${p(m)}' ${p((m-Math.floor(m))*60)}")`,
+    SL[si],DO[st],DO[s]];
+}
+function calc(){
+  const now=new Date(Date.now()+19800000);
+  const dob=$("dob").value.trim()||`${p(now.getUTCDate())}-${p(now.getUTCMonth()+1)}-${now.getUTCFullYear()}`;
+  const time=$("time").value.trim()||`${p(now.getUTCHours())}:${p(now.getUTCMinutes())}:${p(now.getUTCSeconds())}`;
+  const D=dob.split("-").map(Number), H=time.split(":").map(Number);
+  const chk=new Date(Date.UTC(D[2],D[1]-1,D[0]));
+  if(!/^\d{2}-\d{2}-\d{4}$/.test(dob)||chk.getUTCDate()!==D[0]||chk.getUTCMonth()!==D[1]-1) throw Error("Enter DOB as dd-mm-yyyy only");
+  if(H.length<2||H.some(isNaN)) throw Error("Use Time as HH:MM:SS");
+  const lat=parseFloat($("lat").value||18.667), lon=parseFloat($("lon").value||83.951);
+  if(isNaN(lat)||isNaN(lon)) throw Error("Invalid Lat/Long");
+  const utc=Date.UTC(D[2],D[1]-1,D[0],H[0],H[1],H[2]||0)-19800000;
+  const jd=utc/86400000+2440587.5, d=jd-2451545, t=d/36525;
+  const ay=23.85+1.3969713*t+0.0003086*t*t-0.1;
+  const g=rad(n(357.529+0.98560028*d));
+  const sun=n(n(280.459+0.98564736*d)+1.915*Math.sin(g)+0.02*Math.sin(2*g));
+  const L=n(218.316+13.176396*d), M=rad(n(134.963+13.064993*d)), F=rad(n(93.272+13.22935*d));
+  const moon=n(L+6.289*Math.sin(M)+1.274*Math.sin(2*rad(L-deg(M))-M)+0.658*Math.sin(2*F));
+  const lst=rad(n(n(280.46061837+360.98564736629*d)+lon)), ob=rad(23.439291-0.00001301*d);
+  const asc=n(deg(Math.atan2(Math.cos(lst),-Math.sin(lst)*Math.cos(ob)-Math.tan(rad(lat))*Math.sin(ob)))-ay);
+  const ss=n(sun-ay), ms=n(moon-ay), si=Math.floor(ss/30);
+  const diff=n(ms-ss), ti=Math.floor(diff/12);
+  const end=new Date(utc+((ti+1)*12-diff)/12.2*3600000+19800000);
+  const a=kp(asc), m=kp(ms);
+  const names=["Star(P)","Sign","Sign-Lord","Star-Lord","Sub-Lord"];
+  const rows=names.map((x,i)=>[x,a[i],m[i]]).concat([["Sub-Chn","2 min","40 Min"]]);
+  $("out").innerHTML=`<div class="box"><b>As on: ${p(D[0])}-${p(D[1])}-${D[2]} (${p(H[0])}:${p(H[1])}:${p(H[2]||0)})</b><br>
+  <b>Rithu:</b> ${RITHU[Math.floor(si/2)%6]}; <b>Masam:</b> ${MASAM[si]}; <b>Paksh:</b> ${ti<15?"Shukla":"Krishna"}<br>
+  <b>Thithi:</b> ${TITHI[ti]} (ends ${p(end.getUTCHours())}:${p(end.getUTCMinutes())}:${p(end.getUTCSeconds())}) Next: ${TITHI[(ti+1)%30]}</div>
+  <table><tr><th>Criteria</th><th>ASC</th><th>Moon</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
+}
+$("f").onsubmit=e=>{
+  e.preventDefault();$("err").textContent="";
+  try{calc()}catch(x){$("err").textContent=x.message;$("out").innerHTML=""}
+};
+</script>
+</body>
+</html>
